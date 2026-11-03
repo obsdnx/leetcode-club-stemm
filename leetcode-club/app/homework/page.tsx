@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import PythonEditor from "../components/PythonEditor";
+import { Diff } from "../components/Diff";
 
 const homework = [
   {
@@ -117,12 +118,6 @@ print(length_of_longest_substring("pwwkew"))    # 3`,
   },
 ];
 
-const difficultyColor: Record<string, string> = {
-  Easy: "text-[#5a8a3c]",
-  Medium: "text-[#c97a1a]",
-  Hard: "text-[#c93030]",
-};
-
 export default function HomeworkPage() {
   const [openHW, setOpenHW] = useState<string | null>("hw1");
 
@@ -165,9 +160,7 @@ export default function HomeworkPage() {
                             >
                               {p.name} ↗
                             </a>
-                            <span className={`text-xs font-medium ${difficultyColor[p.difficulty]}`}>
-                              {p.difficulty}
-                            </span>
+                            <Diff d={p.difficulty as "Easy" | "Medium" | "Hard"} />
                           </div>
                           <p className="text-xs text-[#666] mt-1">Hint: {p.hint}</p>
                         </div>
