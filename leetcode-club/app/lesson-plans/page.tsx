@@ -6,88 +6,122 @@ import PythonEditor from "../components/PythonEditor";
 
 const lessons = [
   {
+    id: "pre-leet",
+    week: "Week 0",
+    title: "Pre-LeetCode: Python Basics",
+    description: "Before solving problems, learn the two tools you'll use in almost every solution: arrays (storing data) and for loops (going through it). Each is introduced through a concrete problem.",
+    topics: ["Arrays", "For Loops"],
+    lessonLink: "/lesson-plans/pre-leet",
+    defaultCode: `# Arrays and for loops
+scores = [72, 85, 91, 68, 79]
+
+# read by index
+print(scores[0])  # 72
+
+# loop and calculate average
+total = 0
+for i in range(len(scores)):
+    total = total + scores[i]
+print(total / len(scores))  # 79.0`,
+  },
+  {
     id: "arrays-hashing",
     week: "Week 1",
-    title: "Arrays & Hashing",
-    description: "Foundation patterns: hash maps, frequency counts, and array traversal. Most easy LeetCode problems reduce to one of these.",
-    topics: ["Contains Duplicate", "Valid Anagram", "Two Sum", "Group Anagrams"],
+    title: "Contains Duplicate",
+    description: "Learn to detect repeated numbers in a list using a set. Introduces the core pattern behind most hashing problems.",
+    topics: ["Contains Duplicate"],
     lessonLink: "/lesson-plans/contains-duplicate",
-    defaultCode: `# Two Sum — classic hash map pattern
+    defaultCode: `# Contains Duplicate — set pattern
+def contains_duplicate(nums):
+    seen = set()
+    for num in nums:
+        if num in seen:
+            return True
+        seen.add(num)
+    return False
+
+print(contains_duplicate([1, 2, 3, 3]))  # True
+print(contains_duplicate([1, 2, 3, 4]))  # False`,
+  },
+  {
+    id: "fizzbuzz",
+    week: "Week 2",
+    title: "FizzBuzz",
+    description: "The classic interview warm-up. Loop through numbers 1 to n — print Fizz for multiples of 3, Buzz for multiples of 5, FizzBuzz for both. Introduces the modulo operator and elif.",
+    topics: ["FizzBuzz"],
+    lessonLink: "/lesson-plans/fizzbuzz",
+    defaultCode: `# FizzBuzz
+for i in range(1, 16):
+    if i % 15 == 0:
+        print("FizzBuzz")
+    elif i % 3 == 0:
+        print("Fizz")
+    elif i % 5 == 0:
+        print("Buzz")
+    else:
+        print(i)`,
+  },
+  {
+    id: "two-sum",
+    week: "Week 3",
+    title: "Two Sum",
+    description: "Find two numbers that add up to a target. Brute force: check every pair using two for loops and an if statement — arrays, loops, and if are all you need.",
+    topics: ["Two Sum"],
+    lessonLink: "/lesson-plans/two-sum",
+    defaultCode: `# Two Sum — brute force
 def two_sum(nums, target):
-    seen = {}
-    for i, n in enumerate(nums):
-        diff = target - n
-        if diff in seen:
-            return [seen[diff], i]
-        seen[n] = i
+    for i in range(len(nums)):
+        for j in range(i + 1, len(nums)):
+            if nums[i] + nums[j] == target:
+                return [i, j]
     return []
 
 print(two_sum([2, 7, 11, 15], 9))  # [0, 1]
-print(two_sum([3, 2, 4], 6))        # [1, 2]`,
+print(two_sum([3, 2, 4], 6))       # [1, 2]
+print(two_sum([3, 3], 6))          # [0, 1]`,
   },
   {
-    id: "two-pointers",
-    week: "Week 2",
-    title: "Two Pointers",
-    description: "Reduce O(n²) brute-force solutions to O(n) by moving two indices toward each other.",
-    topics: ["Valid Palindrome", "Two Sum II", "3Sum", "Container with Most Water"],
-    defaultCode: `# Valid Palindrome — two pointer approach
-def is_palindrome(s):
-    s = [c.lower() for c in s if c.isalnum()]
-    l, r = 0, len(s) - 1
-    while l < r:
-        if s[l] != s[r]:
+    id: "valid-anagram",
+    week: "Week 4",
+    title: "Valid Anagram",
+    description: "Count character frequencies with a hash map to check whether two strings are rearrangements of each other.",
+    topics: ["Valid Anagram"],
+    defaultCode: `# Valid Anagram — frequency count pattern
+def is_anagram(s, t):
+    if len(s) != len(t):
+        return False
+    count = {}
+    for c in s:
+        count[c] = count.get(c, 0) + 1
+    for c in t:
+        count[c] = count.get(c, 0) - 1
+        if count[c] < 0:
             return False
-        l += 1
-        r -= 1
     return True
 
-print(is_palindrome("A man a plan a canal Panama"))  # True
-print(is_palindrome("race a car"))                   # False`,
+print(is_anagram("anagram", "nagaram"))  # True
+print(is_anagram("rat", "car"))          # False`,
   },
   {
-    id: "sliding-window",
-    week: "Week 3",
-    title: "Sliding Window",
-    description: "Maintain a window of elements and expand/shrink it as you slide through the input.",
-    topics: ["Best Time to Buy & Sell Stock", "Longest Substring Without Repeating Characters"],
-    defaultCode: `# Best Time to Buy and Sell Stock
-def max_profit(prices):
-    min_price = float('inf')
-    max_profit = 0
-    for price in prices:
-        min_price = min(min_price, price)
-        max_profit = max(max_profit, price - min_price)
-    return max_profit
+    id: "top-k-frequent",
+    week: "Week 5",
+    title: "Top K Frequent Elements",
+    description: "Count frequencies with a hash map, then find the k highest — introduces sorting by value and bucket sort.",
+    topics: ["Top K Frequent Elements"],
+    defaultCode: `# Top K Frequent Elements — count then sort
+def top_k_frequent(nums, k):
+    count = {}
+    for n in nums:
+        count[n] = count.get(n, 0) + 1
+    # Sort by frequency descending, take first k keys
+    return sorted(count, key=lambda x: count[x], reverse=True)[:k]
 
-print(max_profit([7, 1, 5, 3, 6, 4]))  # 5
-print(max_profit([7, 6, 4, 3, 1]))     # 0`,
-  },
-  {
-    id: "stack",
-    week: "Week 4",
-    title: "Stack",
-    description: "Use a stack when you need to process elements in LIFO order or track matching pairs.",
-    topics: ["Valid Parentheses", "Min Stack", "Evaluate Reverse Polish Notation"],
-    defaultCode: `# Valid Parentheses — stack pattern
-def is_valid(s):
-    stack = []
-    pairs = {')': '(', '}': '{', ']': '['}
-    for c in s:
-        if c in '({[':
-            stack.append(c)
-        elif not stack or stack[-1] != pairs[c]:
-            return False
-        else:
-            stack.pop()
-    return len(stack) == 0
-
-print(is_valid("()[]{}"))  # True
-print(is_valid("(]"))      # False`,
+print(top_k_frequent([1, 1, 1, 2, 2, 3], 2))  # [1, 2]
+print(top_k_frequent([1], 1))                   # [1]`,
   },
   {
     id: "binary-search",
-    week: "Week 5",
+    week: "Week 6",
     title: "Binary Search",
     description: "Any time the input is sorted, binary search cuts the search space in half each step.",
     topics: ["Binary Search", "Search a 2D Matrix", "Find Minimum in Rotated Sorted Array"],

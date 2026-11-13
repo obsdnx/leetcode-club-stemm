@@ -12,7 +12,7 @@ interface PythonEditorProps {
   defaultCode?: string;
 }
 
-export default function PythonEditor({ defaultCode = `# Write your solution here\nprint("Hello, LeetCode Club!")` }: PythonEditorProps) {
+export default function PythonEditor({ defaultCode = `print("Hello, LeetCode Club!")` }: PythonEditorProps) {
   const [code, setCode] = useState(defaultCode);
   const [output, setOutput] = useState("");
   const [running, setRunning] = useState(false);
@@ -20,9 +20,7 @@ export default function PythonEditor({ defaultCode = `# Write your solution here
   const pyodideRef = useRef<any>(null);
 
   useEffect(() => {
-    if (document.querySelector('script[data-pyodide]')) {
-      return;
-    }
+    if (document.querySelector('script[data-pyodide]')) return;
     const script = document.createElement("script");
     script.src = "https://cdn.jsdelivr.net/pyodide/v0.26.0/full/pyodide.js";
     script.setAttribute("data-pyodide", "true");
@@ -49,7 +47,7 @@ sys.stderr = io.StringIO()
       await pyodideRef.current.runPythonAsync(code);
       const stdout = pyodideRef.current.runPython("sys.stdout.getvalue()");
       const stderr = pyodideRef.current.runPython("sys.stderr.getvalue()");
-      setOutput(stdout + stderr || "(no output)");
+      setOutput((stdout + stderr) || "(no output)");
     } catch (err: any) {
       setOutput("Error:\n" + err.message);
     }
@@ -57,27 +55,27 @@ sys.stderr = io.StringIO()
   };
 
   return (
-    <div className="border-2 border-[#1a1a1a] rounded overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-2 bg-[#1a1a1a]">
-        <span className="text-[#aaa] text-xs font-mono tracking-wide">PYTHON</span>
+    <div className="border-2 border-[#0a0a0a]" style={{ boxShadow: "4px 4px 0px #0a0a0a" }}>
+      <div className="flex items-center justify-between px-4 py-2 bg-[#0a0a0a]">
+        <span className="font-mono text-xs text-[#6b7280]">python</span>
         <button
           onClick={runCode}
           disabled={!pyodideReady || running}
-          className="text-xs px-3 py-1 bg-[#5a8a3c] text-white rounded font-medium disabled:opacity-40 hover:bg-[#4a7a2c] transition-colors"
+          className="btn-primary text-xs py-1 px-3 disabled:opacity-40"
         >
-          {!pyodideReady ? "Loading Pyodide..." : running ? "Running..." : "▶ Run"}
+          {!pyodideReady ? "Loading..." : running ? "Running..." : "▶ Run"}
         </button>
       </div>
       <textarea
         value={code}
         onChange={(e) => setCode(e.target.value)}
-        className="w-full h-44 p-4 font-mono text-sm bg-[#1e1e1e] text-[#d4d4d4] resize-y outline-none leading-relaxed"
+        className="w-full h-44 p-4 font-mono text-sm bg-[#111827] text-[#e5e7eb] resize-y outline-none leading-relaxed"
         spellCheck={false}
       />
       {output && (
-        <div className="border-t-2 border-[#1a1a1a] p-4 bg-white">
-          <p className="text-[10px] text-[#888] font-medium uppercase tracking-wider mb-2">Output</p>
-          <pre className="font-mono text-sm whitespace-pre-wrap text-[#1a1a1a]">{output}</pre>
+        <div className="border-t-2 border-[#0a0a0a] px-4 py-3 bg-white">
+          <p className="font-mono text-[10px] text-[#6b7280] uppercase tracking-wider mb-1.5">Output</p>
+          <pre className="font-mono text-sm text-[#0a0a0a] whitespace-pre-wrap">{output}</pre>
         </div>
       )}
     </div>

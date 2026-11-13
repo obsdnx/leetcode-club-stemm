@@ -9,82 +9,43 @@ const homework = [
     id: "hw1",
     week: "Week 1",
     title: "Arrays & Hashing",
-    due: "Due before next session",
+    due: "Oct 16",
     problems: [
-      {
-        name: "Contains Duplicate",
-        difficulty: "Easy",
-        url: "https://leetcode.com/problems/contains-duplicate/",
-        hint: "Can you do it in O(n) with a set?",
-      },
-      {
-        name: "Valid Anagram",
-        difficulty: "Easy",
-        url: "https://leetcode.com/problems/valid-anagram/",
-        hint: "Count character frequencies using a hash map.",
-      },
-      {
-        name: "Two Sum",
-        difficulty: "Easy",
-        url: "https://leetcode.com/problems/two-sum/",
-        hint: "Store the complement in a hash map as you iterate.",
-      },
+      { name: "Contains Duplicate", difficulty: "Easy", url: "https://leetcode.com/problems/contains-duplicate/", hint: "Can you do it in O(n) with a set?" },
+      { name: "Valid Anagram", difficulty: "Easy", url: "https://leetcode.com/problems/valid-anagram/", hint: "Count character frequencies using a hash map." },
+      { name: "Two Sum", difficulty: "Easy", url: "https://leetcode.com/problems/two-sum/", hint: "Store the complement in a hash map as you iterate." },
     ],
-    starterCode: `# Pick one problem and write your solution below
+    starterCode: `# Pick one problem and write your solution
 
-# Contains Duplicate
 def contains_duplicate(nums):
     pass
 
-# Valid Anagram
 def is_anagram(s, t):
     pass
 
-# Two Sum
 def two_sum(nums, target):
     pass
 
-# Test your solution:
 print(contains_duplicate([1, 2, 3, 1]))  # True
-print(is_anagram("anagram", "nagaram")) # True
-print(two_sum([2, 7, 11, 15], 9))       # [0, 1]`,
+print(is_anagram("anagram", "nagaram"))  # True
+print(two_sum([2, 7, 11, 15], 9))        # [0, 1]`,
   },
   {
     id: "hw2",
     week: "Week 2",
     title: "Two Pointers",
-    due: "Due before next session",
+    due: "Oct 23",
     problems: [
-      {
-        name: "Valid Palindrome",
-        difficulty: "Easy",
-        url: "https://leetcode.com/problems/valid-palindrome/",
-        hint: "Use two pointers from each end, skip non-alphanumeric.",
-      },
-      {
-        name: "Best Time to Buy and Sell Stock",
-        difficulty: "Easy",
-        url: "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/",
-        hint: "Track the minimum price seen so far.",
-      },
-      {
-        name: "3Sum",
-        difficulty: "Medium",
-        url: "https://leetcode.com/problems/3sum/",
-        hint: "Sort first, then fix one element and two-pointer the rest.",
-      },
+      { name: "Valid Palindrome", difficulty: "Easy", url: "https://leetcode.com/problems/valid-palindrome/", hint: "Two pointers from each end, skip non-alphanumeric." },
+      { name: "Best Time to Buy and Sell Stock", difficulty: "Easy", url: "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/", hint: "Track the minimum price seen so far." },
+      { name: "3Sum", difficulty: "Medium", url: "https://leetcode.com/problems/3sum/", hint: "Sort first, then fix one element and two-pointer the rest." },
     ],
-    starterCode: `# Pick one problem and write your solution below
-
-# Valid Palindrome
-def is_palindrome(s):
+    starterCode: `def is_palindrome(s):
     pass
 
-# Best Time to Buy and Sell Stock
 def max_profit(prices):
     pass
 
-# Test your solution:
 print(is_palindrome("A man a plan a canal Panama"))  # True
 print(max_profit([7, 1, 5, 3, 6, 4]))               # 5`,
   },
@@ -92,28 +53,15 @@ print(max_profit([7, 1, 5, 3, 6, 4]))               # 5`,
     id: "hw3",
     week: "Week 3",
     title: "Sliding Window",
-    due: "Due before next session",
+    due: "Oct 30",
     problems: [
-      {
-        name: "Longest Substring Without Repeating Characters",
-        difficulty: "Medium",
-        url: "https://leetcode.com/problems/longest-substring-without-repeating-characters/",
-        hint: "Expand right, shrink left when you see a duplicate.",
-      },
-      {
-        name: "Permutation in String",
-        difficulty: "Medium",
-        url: "https://leetcode.com/problems/permutation-in-string/",
-        hint: "Fixed-size window equal to len(s1). Compare frequency maps.",
-      },
+      { name: "Longest Substring Without Repeating Characters", difficulty: "Medium", url: "https://leetcode.com/problems/longest-substring-without-repeating-characters/", hint: "Expand right, shrink left when you see a duplicate." },
+      { name: "Permutation in String", difficulty: "Medium", url: "https://leetcode.com/problems/permutation-in-string/", hint: "Fixed-size window equal to len(s1). Compare frequency maps." },
     ],
-    starterCode: `# Longest Substring Without Repeating Characters
-def length_of_longest_substring(s):
+    starterCode: `def length_of_longest_substring(s):
     pass
 
-# Test:
 print(length_of_longest_substring("abcabcbb"))  # 3
-print(length_of_longest_substring("bbbbb"))     # 1
 print(length_of_longest_substring("pwwkew"))    # 3`,
   },
 ];
@@ -123,52 +71,57 @@ export default function HomeworkPage() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold mb-1">Weekly Homework</h1>
-      <p className="text-[#555] text-sm mb-8">
-        Attempt each problem on LeetCode first. Use the editor below to test your solution locally.
-      </p>
+      <div className="mb-8">
+        <p className="font-mono text-sm text-[#6b7280] mb-2">// weekly</p>
+        <h1 className="text-4xl font-black">Homework</h1>
+        <p className="text-[#6b7280] mt-1">Attempt on LeetCode first. Use the editor to test locally.</p>
+      </div>
 
       <div className="flex flex-col gap-4">
         {homework.map((hw) => {
           const isOpen = openHW === hw.id;
           return (
-            <div key={hw.id} className="border-2 border-[#1a1a1a] rounded bg-white">
+            <div key={hw.id} className={isOpen ? "card" : "card-inset"}>
               <button
                 onClick={() => setOpenHW(isOpen ? null : hw.id)}
-                className="w-full text-left px-6 py-4 flex items-center justify-between hover:bg-[#f5f0e8] transition-colors"
+                className="w-full text-left px-5 py-4 flex items-center justify-between hover:bg-[#fafaf8] transition-colors"
               >
-                <div>
-                  <span className="text-xs font-medium text-[#888] uppercase tracking-wider">{hw.week}</span>
-                  <h2 className="text-lg font-bold mt-0.5">{hw.title}</h2>
-                  <p className="text-xs text-[#888] mt-0.5">{hw.due}</p>
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-xs font-bold px-2 py-0.5 bg-[#a3e635] border border-[#0a0a0a]">
+                    {hw.week}
+                  </span>
+                  <div>
+                    <h2 className="text-lg font-black">{hw.title}</h2>
+                    <p className="font-mono text-xs text-[#6b7280]">due {hw.due}</p>
+                  </div>
                 </div>
-                <span className="text-xl text-[#888]">{isOpen ? "−" : "+"}</span>
+                <span className="text-xl font-bold text-[#6b7280]">{isOpen ? "−" : "+"}</span>
               </button>
 
               {isOpen && (
-                <div className="px-6 pb-6 border-t-2 border-[#1a1a1a]">
-                  <div className="mt-4 mb-6 flex flex-col gap-3">
-                    {hw.problems.map((p) => (
-                      <div key={p.name} className="flex items-start gap-3 p-3 border border-[#e0e0e0] rounded bg-[#fafaf8]">
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2">
-                            <a
-                              href={p.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="font-medium text-sm border-b border-[#5a8a3c] text-[#1a1a1a] hover:text-[#5a8a3c] transition-colors"
-                            >
-                              {p.name} ↗
-                            </a>
-                            <Diff d={p.difficulty as "Easy" | "Medium" | "Hard"} />
-                          </div>
-                          <p className="text-xs text-[#666] mt-1">Hint: {p.hint}</p>
+                <div className="px-5 pb-5 border-t-2 border-[#0a0a0a]">
+                  <div className="mt-4 mb-5 flex flex-col">
+                    {hw.problems.map((p, i) => (
+                      <div
+                        key={p.name}
+                        className={`flex items-start justify-between py-3 ${i < hw.problems.length - 1 ? "border-b border-dashed border-[#c5bfb5]" : ""}`}
+                      >
+                        <div>
+                          <a
+                            href={p.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-sm font-bold underline underline-offset-2 hover:text-[#374151] transition-colors"
+                          >
+                            {p.name}
+                          </a>
+                          <p className="text-xs text-[#6b7280] mt-0.5 font-mono">💡 {p.hint}</p>
                         </div>
+                        <Diff d={p.difficulty as "Easy" | "Medium" | "Hard"} />
                       </div>
                     ))}
                   </div>
-
-                  <p className="text-xs font-medium text-[#888] uppercase tracking-wider mb-2">Try it here</p>
+                  <p className="font-mono text-xs text-[#6b7280] uppercase tracking-wider mb-2">Try it here</p>
                   <PythonEditor defaultCode={hw.starterCode} />
                 </div>
               )}

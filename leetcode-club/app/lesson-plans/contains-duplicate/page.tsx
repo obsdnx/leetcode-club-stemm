@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import PythonEditor from "../../components/PythonEditor";
 
@@ -36,6 +36,205 @@ const CHEATSHEET = [
     example: "seen = set()\nseen.add(3)  # seen is {3}",
   },
 ];
+
+const RUNNING_SUM_HINTS = [
+  "Think about what single value you need to keep track of as you go through the list.",
+  "At each position, running_sum[i] = running_sum[i−1] + nums[i]. You just need to remember the last total.",
+  "Create an empty result list. Loop through nums, add each number to a running total, then append that total to result.",
+];
+
+function HintReveal() {
+  const [revealed, setRevealed] = useState(0);
+  return (
+    <div className="border-2 border-[#0a0a0a] p-5 bg-white space-y-3">
+      <p className="font-mono text-xs text-[#6b7280] uppercase tracking-wider mb-1">Hints — reveal one at a time</p>
+      {RUNNING_SUM_HINTS.map((hint, i) => (
+        <div key={i}>
+          {i < revealed ? (
+            <div className="flex items-start gap-3 p-3 border border-dashed border-[#a3e635] bg-[#f7ffe8]">
+              <span className="font-mono text-xs font-bold px-1.5 py-0.5 bg-[#a3e635] border border-[#0a0a0a] shrink-0 mt-0.5">{i + 1}</span>
+              <p className="text-sm text-[#374151]">{hint}</p>
+            </div>
+          ) : i === revealed ? (
+            <button
+              onClick={() => setRevealed((n) => n + 1)}
+              className="btn-outline text-sm w-full text-left"
+            >
+              💡 Show hint {i + 1} of {RUNNING_SUM_HINTS.length}
+            </button>
+          ) : (
+            <div className="px-4 py-2.5 border border-dashed border-[#c5bfb5] text-xs font-mono text-[#c5bfb5]">
+              Hint {i + 1} — locked until you reveal hint {i}
+            </div>
+          )}
+        </div>
+      ))}
+      {revealed >= RUNNING_SUM_HINTS.length && (
+        <button onClick={() => setRevealed(0)} className="font-mono text-xs text-[#6b7280] underline mt-1">
+          Hide hints
+        </button>
+      )}
+    </div>
+  );
+}
+
+const TRACE_EXAMPLES = [
+  { label: "[1, 2, 3, 3, 4]", arr: [1, 2, 3, 3, 4] },
+  { label: "[1, 2, 3, 4]",    arr: [1, 2, 3, 4] },
+  { label: "[5, 5]",           arr: [5, 5] },
+];
+
+function AnimatedTrace() {
+  const [exIdx, setExIdx] = useState(0);
+  const [step, setStep]   = useState(-1);
+  const [playing, setPlaying] = useState(false);
+
+  const { arr } = TRACE_EXAMPLES[exIdx];
+
+  // Compute seen set and duplicate at current step
+  const seenSoFar: number[] = [];
+  let duplicateNum: number | null = null;
+  for (let i = 0; i <= step && i < arr.length; i++) {
+    if (seenSoFar.includes(arr[i])) { duplicateNum = arr[i]; break; }
+    seenSoFar.push(arr[i]);
+  }
+
+  const isDone = duplicateNum !== null || step >= arr.length;
+
+  useEffect(() => {
+    if (!playing) return;
+    if (isDone) { setPlaying(false); return; }
+    const t = setTimeout(() => setStep((s) => s + 1), 850);
+    return () => clearTimeout(t);
+  }, [playing, step, isDone]);
+
+  const reset = (newIdx?: number) => {
+    setStep(-1);
+    setPlaying(false);
+    if (newIdx !== undefined) setExIdx(newIdx);
+  };
+
+  const advance = () => {
+    if (step < 0) setStep(0);
+    else if (!isDone) setStep((s) => s + 1);
+  };
+
+  // Status banner
+  let statusText: string;
+  let statusClass: string;
+  if (step < 0) {
+    statusText = "Press ▶ Play or Step → to start";
+    statusClass = "bg-[#f3f4f6] text-[#6b7280]";
+  } else if (duplicateNum !== null) {
+    statusText = `${duplicateNum} is already in seen → return True`;
+    statusClass = "bg-[#fecaca] text-[#b91c1c] font-bold";
+  } else if (step >= arr.length) {
+    statusText = "Loop finished — no duplicates found → return False";
+    statusClass = "bg-[#dcfce7] text-[#166534] font-bold";
+  } else {
+    statusText = `Checking ${arr[step]}… not in seen yet — add it`;
+    statusClass = "bg-[#f7ffe8] text-[#374151]";
+  }
+
+  return (
+    <div className="border-2 border-[#0a0a0a] p-5 bg-white mt-4">
+      <p className="font-mono text-xs text-[#6b7280] uppercase tracking-wider mb-4">Interactive trace</p>
+
+      {/* Example picker */}
+      <div className="flex gap-2 flex-wrap mb-5">
+        {TRACE_EXAMPLES.map((ex, i) => (
+          <button
+            key={i}
+            onClick={() => reset(i)}
+            className={`font-mono text-xs px-3 py-1.5 border-2 border-[#0a0a0a] font-bold transition-colors ${
+              i === exIdx ? "bg-[#0a0a0a] text-white" : "bg-white hover:bg-[#f3f4f6]"
+            }`}
+          >
+            {ex.label}
+          </button>
+        ))}
+      </div>
+
+      {/* nums array */}
+      <p className="font-mono text-xs text-[#6b7280] mb-2">nums</p>
+      <div className="flex gap-2 mb-6">
+        {arr.map((num, i) => {
+          const isCurrent = i === step && step < arr.length;
+          const isDup     = duplicateNum !== null && i === step;
+          const isPast    = i < step || step >= arr.length;
+          return (
+            <div key={i} className="flex flex-col items-center gap-1">
+              <div
+                className={`w-11 h-11 border-2 flex items-center justify-center font-mono font-bold text-base transition-all duration-300 ${
+                  isDup      ? "bg-[#fecaca] border-[#ef4444] scale-110" :
+                  isCurrent  ? "bg-[#a3e635] border-[#0a0a0a] scale-105" :
+                  isPast     ? "bg-[#f3f4f6] border-[#c5bfb5] text-[#9ca3af]" :
+                               "bg-white border-[#0a0a0a]"
+                }`}
+              >
+                {num}
+              </div>
+              {isCurrent && <span className="font-mono text-xs text-[#6b7280] leading-none">↑</span>}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* seen set */}
+      <p className="font-mono text-xs text-[#6b7280] mb-2">
+        seen = {`{${seenSoFar.join(", ")}}`}
+      </p>
+      <div className="flex gap-2 min-h-[52px] p-3 border-2 border-dashed border-[#c5bfb5] bg-[#fafaf8] mb-5">
+        {seenSoFar.length === 0 ? (
+          <span className="font-mono text-xs text-[#c5bfb5] self-center">empty set</span>
+        ) : (
+          seenSoFar.map((num, i) => {
+            const isJustAdded = i === seenSoFar.length - 1 && duplicateNum === null && step >= 0 && step < arr.length;
+            const isDupMatch  = duplicateNum === num;
+            return (
+              <div
+                key={isDupMatch ? `dup-${i}` : String(i)}
+                className={`w-11 h-11 border-2 flex items-center justify-center font-mono font-bold text-base ${
+                  isDupMatch   ? "bg-[#fecaca] border-[#ef4444] anim-shake" :
+                  isJustAdded  ? "bg-[#a3e635] border-[#0a0a0a] anim-pop"  :
+                                 "bg-[#f7ffe8] border-[#0a0a0a] anim-pop"
+                }`}
+              >
+                {num}
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Status */}
+      <div className={`font-mono text-sm px-4 py-3 border-2 border-[#0a0a0a] mb-5 ${statusClass}`}>
+        {statusText}
+      </div>
+
+      {/* Controls */}
+      <div className="flex gap-2">
+        <button
+          onClick={() => { if (step < 0) setStep(0); setPlaying((p) => !p); }}
+          disabled={isDone && step >= 0}
+          className="btn-primary text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          {playing ? "⏸ Pause" : "▶ Play"}
+        </button>
+        <button
+          onClick={advance}
+          disabled={isDone && step >= 0}
+          className="btn-outline text-sm disabled:opacity-40 disabled:cursor-not-allowed"
+        >
+          Step →
+        </button>
+        <button onClick={() => reset()} className="btn-outline text-sm">
+          ↺ Reset
+        </button>
+      </div>
+    </div>
+  );
+}
 
 const STEPS = [
   {
@@ -114,47 +313,71 @@ const STEPS = [
         <div className="border-2 border-dashed border-[#a3e635] bg-[#f7ffe8] p-4">
           <p className="text-sm font-medium">We don&apos;t need to look at every number. We stop as soon as we see a repeat.</p>
         </div>
+        <AnimatedTrace />
       </div>
     ),
   },
   {
     id: 3,
-    title: "Compare three ideas",
-    tag: "design",
+    title: "What do we need? 3 building blocks",
+    tag: "build",
     content: (
       <div className="space-y-4">
-        <p className="text-[#374151]">There are several ways to solve this. Let&apos;s compare three:</p>
-        <div className="space-y-3">
-          <div className="border-2 border-[#0a0a0a] p-4 opacity-60">
-            <div className="flex items-start gap-3">
-              <span className="font-mono text-xs font-bold px-2 py-0.5 bg-[#f3f4f6] border border-[#0a0a0a] mt-0.5">1</span>
-              <div>
-                <p className="font-bold text-sm mb-1">Count everything</p>
-                <p className="text-sm text-[#374151]">Count how many times each number appears. If any count &gt; 1 → duplicate.</p>
-                <p className="text-xs text-[#6b7280] mt-1">Works, but overkill. We only need to know if ONE duplicate exists.</p>
+        <p className="text-[#374151]">Before writing any code, ask: <strong>what does our solution need to do?</strong> Every solution to this problem uses these three things.</p>
+
+        <div className="grid grid-cols-1 gap-4">
+          {/* Block 1 */}
+          <div className="border-2 border-[#0a0a0a] p-5" style={{ boxShadow: "4px 4px 0px #0a0a0a" }}>
+            <div className="flex items-center gap-4 mb-3">
+              <span className="text-3xl font-black font-mono w-10 h-10 flex items-center justify-center bg-[#a3e635] border-2 border-[#0a0a0a] shrink-0">1</span>
+              <h3 className="text-lg font-black">We need to store what we&apos;ve seen</h3>
+            </div>
+            <p className="text-sm text-[#374151] mb-3">We need somewhere to keep track of numbers we have already visited. As we go through the list, we add each number here.</p>
+            <div className="bg-[#f3f4f6] border border-dashed border-[#c5bfb5] p-3 font-mono text-sm">
+              <span className="text-[#6b7280]"># a "seen" list — starts empty</span>
+              <br />
+              <span className="font-bold">seen = []</span>
+            </div>
+          </div>
+
+          {/* Block 2 */}
+          <div className="border-2 border-[#0a0a0a] p-5" style={{ boxShadow: "4px 4px 0px #0a0a0a" }}>
+            <div className="flex items-center gap-4 mb-3">
+              <span className="text-3xl font-black font-mono w-10 h-10 flex items-center justify-center bg-[#a3e635] border-2 border-[#0a0a0a] shrink-0">2</span>
+              <h3 className="text-lg font-black">We need to go through each number</h3>
+            </div>
+            <p className="text-sm text-[#374151] mb-3">We can&apos;t check duplicates without looking at every number. A <strong>for loop</strong> visits each number one at a time.</p>
+            <div className="bg-[#f3f4f6] border border-dashed border-[#c5bfb5] p-3 font-mono text-sm">
+              <span className="text-[#6b7280]"># visit each number in nums</span>
+              <br />
+              <span className="font-bold">for num in nums:</span>
+              <br />
+              <span className="text-[#6b7280] ml-6">...</span>
+            </div>
+          </div>
+
+          {/* Block 3 */}
+          <div className="border-2 border-[#0a0a0a] p-5" style={{ boxShadow: "4px 4px 0px #0a0a0a" }}>
+            <div className="flex items-center gap-4 mb-3">
+              <span className="text-3xl font-black font-mono w-10 h-10 flex items-center justify-center bg-[#a3e635] border-2 border-[#0a0a0a] shrink-0">3</span>
+              <h3 className="text-lg font-black">We need to consider our cases</h3>
+            </div>
+            <p className="text-sm text-[#374151] mb-3">For each number there are only <strong>two possibilities</strong>. We handle each one differently.</p>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="bg-[#fecaca] border-2 border-[#ef4444] p-3">
+                <p className="font-mono text-xs font-bold text-[#b91c1c] uppercase mb-1">Case A — already seen</p>
+                <p className="text-sm">We found a duplicate. <strong>Return True</strong> and stop.</p>
+              </div>
+              <div className="bg-[#f7ffe8] border-2 border-[#0a0a0a] p-3">
+                <p className="font-mono text-xs font-bold uppercase mb-1">Case B — new number</p>
+                <p className="text-sm">Haven&apos;t seen it before. <strong>Add it</strong> to our seen list and continue.</p>
               </div>
             </div>
           </div>
-          <div className="border-2 border-[#0a0a0a] p-4 opacity-60">
-            <div className="flex items-start gap-3">
-              <span className="font-mono text-xs font-bold px-2 py-0.5 bg-[#f3f4f6] border border-[#0a0a0a] mt-0.5">2</span>
-              <div>
-                <p className="font-bold text-sm mb-1">Sort first, compare neighbours</p>
-                <p className="text-sm text-[#374151]">Sort the list. Duplicates will be next to each other. Compare each number to the one after it.</p>
-                <p className="text-xs text-[#6b7280] mt-1"><span className="font-mono">[1, 2, 3, 3, 4]</span> → check: 1≠2, 2≠3, 3=3 → True</p>
-              </div>
-            </div>
-          </div>
-          <div className="border-2 border-2 border-[#a3e635] p-4" style={{ boxShadow: "4px 4px 0px #a3e635" }}>
-            <div className="flex items-start gap-3">
-              <span className="font-mono text-xs font-bold px-2 py-0.5 bg-[#a3e635] border border-[#0a0a0a] mt-0.5">3</span>
-              <div>
-                <p className="font-bold text-sm mb-1">Remember what you&apos;ve seen ✓</p>
-                <p className="text-sm text-[#374151]">Keep a list of numbers already visited. Stop as soon as one repeats.</p>
-                <p className="text-xs text-[#6b7280] mt-1">We&apos;ll use this one. It&apos;s the clearest and stops early.</p>
-              </div>
-            </div>
-          </div>
+        </div>
+
+        <div className="border-2 border-dashed border-[#a3e635] bg-[#f7ffe8] p-4">
+          <p className="text-sm font-medium">Put those three things together and you have the whole solution.</p>
         </div>
       </div>
     ),
@@ -260,6 +483,97 @@ print(contains_duplicate([]))            # False`} />
       </div>
     ),
   },
+  {
+    id: 7,
+    title: "Practice: Running Sum of 1D Array",
+    tag: "practice",
+    content: (
+      <div className="space-y-5">
+        {/* Problem card */}
+        <div className="border-2 border-[#0a0a0a]">
+          <div className="px-4 pt-3 pb-2 border-b-2 border-[#0a0a0a] flex items-center gap-3 bg-[#fafaf8]">
+            <span className="font-mono text-sm font-bold text-[#6b7280]">1480.</span>
+            <h3 className="text-base font-black">Running Sum of 1D Array</h3>
+            <span className="font-mono text-xs font-bold px-2 py-0.5 bg-[#22c55e] text-white ml-1">Easy</span>
+          </div>
+          <div className="px-4 py-4 space-y-4">
+            <p className="text-sm text-[#374151] leading-relaxed">
+              Given an array <span className="font-mono font-bold bg-[#f3f4f6] px-1">nums</span>, define the{" "}
+              <strong>running sum</strong> as{" "}
+              <span className="font-mono font-bold bg-[#f3f4f6] px-1">runningSum[i] = sum(nums[0] … nums[i])</span>.
+              Return the running sum of <span className="font-mono font-bold bg-[#f3f4f6] px-1">nums</span>.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {[
+                { input: "[1, 2, 3, 4]",         output: "[1, 3, 6, 10]" },
+                { input: "[1, 1, 1, 1]",         output: "[1, 2, 3, 4]" },
+                { input: "[3, 1, 2, 10, 1, 4]",  output: "[3, 4, 6, 16, 17, 21]" },
+              ].map((ex, i) => (
+                <div key={i} className="border border-dashed border-[#c5bfb5] p-3 bg-[#fafaf8]">
+                  <p className="font-mono text-xs text-[#6b7280] mb-1">Example {i + 1}</p>
+                  <p className="font-mono text-xs"><span className="text-[#6b7280]">in: </span>{ex.input}</p>
+                  <p className="font-mono text-xs font-bold text-[#22c55e]"><span className="text-[#6b7280] font-normal">out: </span>{ex.output}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Framework */}
+        <div className="border-2 border-[#0a0a0a] p-5 bg-white">
+          <p className="font-mono text-xs text-[#6b7280] uppercase tracking-wider mb-4">Framework — fill in the blanks</p>
+          <div className="space-y-2 mb-4">
+            {[
+              { n: 1, text: "What am I building? A ________ list, same length as nums." },
+              { n: 2, text: "What do I track? A running ________ that grows with each number." },
+              { n: 3, text: "For each num in nums: total = total + ________, then append total." },
+              { n: 4, text: "Return the ________ list." },
+            ].map((s) => (
+              <div key={s.n} className="flex items-start gap-3">
+                <span className="font-mono text-xs font-bold px-1.5 py-0.5 bg-[#f3f4f6] border border-[#0a0a0a] shrink-0 mt-0.5">{s.n}</span>
+                <p className="text-sm text-[#374151]">{s.text}</p>
+              </div>
+            ))}
+          </div>
+          <p className="font-mono text-xs text-[#6b7280] uppercase tracking-wider mb-2">Your turn — write the solution:</p>
+          <PythonEditor defaultCode={`def running_sum(nums):
+    result = []
+    total = 0
+    for num in nums:
+        # your code here
+
+
+    return result
+
+# Uncomment to test:
+# print(running_sum([1, 2, 3, 4]))        # [1, 3, 6, 10]
+# print(running_sum([1, 1, 1, 1]))        # [1, 2, 3, 4]
+# print(running_sum([3, 1, 2, 10, 1, 4])) # [3, 4, 6, 16, 17, 21]`} />
+        </div>
+
+        {/* Cheatsheet */}
+        <div className="border-2 border-[#0a0a0a] p-5 bg-white">
+          <p className="font-mono text-xs text-[#6b7280] uppercase tracking-wider mb-4">Cheatsheet for this problem</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {[
+              { label: "Running total",      code: "total = 0\ntotal = total + num\n# or: total += num" },
+              { label: "Append to a list",   code: "result = []\nresult.append(total)" },
+              { label: "Previous element",   code: "result[-1]  # last item added" },
+              { label: "Full skeleton",      code: "result = []\ntotal = 0\nfor num in nums:\n    total += num\n    result.append(total)\nreturn result" },
+            ].map((item) => (
+              <div key={item.label} className="border border-dashed border-[#c5bfb5] p-3">
+                <p className="text-xs font-bold text-[#374151] mb-2">{item.label}</p>
+                <div className="bg-[#111827] text-[#e5e7eb] font-mono text-xs p-2 whitespace-pre rounded-sm">{item.code}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Hints */}
+        <HintReveal />
+      </div>
+    ),
+  },
 ];
 
 const TAG_COLORS: Record<string, string> = {
@@ -268,7 +582,9 @@ const TAG_COLORS: Record<string, string> = {
   design: "bg-[#fef3c7] text-[#92400e]",
   algorithm: "bg-[#ede9fe] text-[#5b21b6]",
   code: "bg-[#a3e635] text-[#0a0a0a]",
+  build:    "bg-[#e0e7ff] text-[#3730a3]",
   optimise: "bg-[#d1fae5] text-[#065f46]",
+  practice: "bg-[#fef3c7] text-[#92400e]",
 };
 
 export default function ContainsDuplicatePage() {
@@ -313,12 +629,86 @@ export default function ContainsDuplicatePage() {
         </div>
       </div>
 
-      {/* Learning objective */}
-      <div className="card p-4 mb-6 bg-[#f7ffe8]">
-        <p className="font-mono text-xs text-[#6b7280] uppercase tracking-wider mb-1">Learning objective</p>
-        <p className="text-sm text-[#374151]">
-          By the end of this lesson you can write a Python function that returns <strong>True</strong> if a list has any duplicate number, and <strong>False</strong> if every number is unique.
-        </p>
+      {/* Learning objectives */}
+      <div className="card p-5 mb-6">
+        <p className="font-mono text-xs text-[#6b7280] uppercase tracking-wider mb-3">Learning objectives</p>
+        <ul className="space-y-2">
+          {[
+            "Explain what Contains Duplicate asks in your own words — input, output, and what a duplicate means.",
+            "Identify the 3 building blocks: a seen collection, a for loop, and two cases (already seen / new number).",
+            "Write the O(n) solution using a Python set and explain why a set is faster than a list.",
+          ].map((obj, i) => (
+            <li key={i} className="flex items-start gap-3 text-sm text-[#374151]">
+              <span className="font-mono text-xs font-bold px-1.5 py-0.5 bg-[#a3e635] border border-[#0a0a0a] shrink-0 mt-0.5">{i + 1}</span>
+              {obj}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Problem statement */}
+      <div className="card mb-6">
+        <div className="px-5 pt-4 pb-3 border-b-2 border-[#0a0a0a] flex items-center gap-3">
+          <span className="font-mono text-sm font-bold text-[#6b7280]">217.</span>
+          <h2 className="text-xl font-black">Contains Duplicate</h2>
+          <span className="font-mono text-xs font-bold px-2 py-0.5 bg-[#22c55e] text-white ml-1">Easy</span>
+        </div>
+        <div className="px-5 py-4 space-y-5">
+          <p className="text-sm text-[#374151] leading-relaxed">
+            Given an integer array <span className="font-mono font-bold bg-[#f3f4f6] px-1">nums</span>, return{" "}
+            <span className="font-mono font-bold bg-[#a3e635] px-1">true</span> if any value appears{" "}
+            <strong>at least twice</strong> in the array, and return{" "}
+            <span className="font-mono font-bold bg-[#fecaca] px-1">false</span> if every element is distinct.
+          </p>
+
+          {/* Examples */}
+          <div className="space-y-3">
+            {[
+              {
+                n: 1,
+                input: "nums = [1,2,3,1]",
+                output: "true",
+                explanation: "The element 1 occurs at indices 0 and 3.",
+                good: true,
+              },
+              {
+                n: 2,
+                input: "nums = [1,2,3,4]",
+                output: "false",
+                explanation: "All elements are distinct.",
+                good: false,
+              },
+              {
+                n: 3,
+                input: "nums = [1,1,1,3,3,4,3,2,4,2]",
+                output: "true",
+                explanation: "Multiple elements repeat.",
+                good: true,
+              },
+            ].map((ex) => (
+              <div key={ex.n} className="border border-dashed border-[#c5bfb5] p-4 bg-[#fafaf8]">
+                <p className="font-mono text-xs font-bold text-[#6b7280] uppercase tracking-wider mb-2">Example {ex.n}</p>
+                <div className="font-mono text-sm space-y-1">
+                  <p><span className="text-[#6b7280]">Input: </span>{ex.input}</p>
+                  <p>
+                    <span className="text-[#6b7280]">Output: </span>
+                    <span className={`font-bold ${ex.good ? "text-[#22c55e]" : "text-[#ef4444]"}`}>{ex.output}</span>
+                  </p>
+                  <p className="text-[#6b7280] text-xs">Explanation: {ex.explanation}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Constraints */}
+          <div>
+            <p className="font-mono text-xs text-[#6b7280] uppercase tracking-wider mb-2">Constraints</p>
+            <ul className="font-mono text-xs text-[#374151] space-y-1 list-none">
+              <li className="flex items-center gap-2"><span className="text-[#a3e635] font-bold">▸</span> 1 ≤ nums.length ≤ 10⁵</li>
+              <li className="flex items-center gap-2"><span className="text-[#a3e635] font-bold">▸</span> −10⁹ ≤ nums[i] ≤ 10⁹</li>
+            </ul>
+          </div>
+        </div>
       </div>
 
       {/* Cheatsheet panel */}

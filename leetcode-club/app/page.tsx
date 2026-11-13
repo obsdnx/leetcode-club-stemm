@@ -6,7 +6,7 @@ export default function HomePage() {
       {/* Hero */}
       <section className="py-12">
         <p className="font-mono text-sm text-[#6b7280] mb-6">
-          // est. 2026 · meets thursdays
+          // est. 2026 · meets wednesdays
         </p>
         <h1 className="text-7xl font-black leading-none tracking-tight mb-2">
           Grind less.
@@ -78,7 +78,7 @@ export default function HomePage() {
       {/* Green banner */}
       <div className="mt-5 p-4 border-2 border-dashed border-[#a3e635] bg-[#f7ffe8]">
         <p className="text-sm font-medium text-[#0a0a0a]">
-          🗓️ We go over problems together every Thursday — bring your approach, even if it&apos;s half-baked.
+          🗓️ We go over problems together every Wednesday — bring your approach, even if it&apos;s half-baked.
         </p>
       </div>
     </div>
