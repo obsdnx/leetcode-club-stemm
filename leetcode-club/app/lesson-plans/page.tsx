@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import PythonEditor from "../components/PythonEditor";
 
@@ -81,90 +81,200 @@ print(two_sum([3, 2, 4], 6))       # [1, 2]
 print(two_sum([3, 3], 6))          # [0, 1]`,
   },
   {
-    id: "valid-anagram",
+    id: "defanging-ip",
     week: "Week 4",
-    title: "Valid Anagram",
-    description: "Count character frequencies with a hash map to check whether two strings are rearrangements of each other.",
-    topics: ["Valid Anagram"],
-    defaultCode: `# Valid Anagram — frequency count pattern
-def is_anagram(s, t):
-    if len(s) != len(t):
-        return False
-    count = {}
-    for c in s:
-        count[c] = count.get(c, 0) + 1
-    for c in t:
-        count[c] = count.get(c, 0) - 1
-        if count[c] < 0:
-            return False
-    return True
-
-print(is_anagram("anagram", "nagaram"))  # True
-print(is_anagram("rat", "car"))          # False`,
+    title: "Defanging an IP Address",
+    description: "Strings are lists of characters. Loop through a string with for c in word, compare characters with ==, and build a new string from nothing with +=.",
+    topics: ["Defanging an IP Address", "Jewels and Stones", "Final Value of Variable", "String Arrays Equivalent"],
+    lessonLink: "/lesson-plans/defanging-ip",
+    defaultCode: `# Defanging an IP Address
+address = "1.1.1.1"
+result = ""
+for c in address:
+    if c == ".":
+        result += "[.]"
+    else:
+        result += c
+print(result)  # 1[.]1[.]1[.]1`,
   },
   {
-    id: "top-k-frequent",
+    id: "steps-to-zero",
     week: "Week 5",
-    title: "Top K Frequent Elements",
-    description: "Count frequencies with a hash map, then find the k highest — introduces sorting by value and bucket sort.",
-    topics: ["Top K Frequent Elements"],
-    defaultCode: `# Top K Frequent Elements — count then sort
-def top_k_frequent(nums, k):
-    count = {}
-    for n in nums:
-        count[n] = count.get(n, 0) + 1
-    # Sort by frequency descending, take first k keys
-    return sorted(count, key=lambda x: count[x], reverse=True)[:k]
+    title: "Steps to Reduce a Number to Zero",
+    description: "Use a while loop when you don't know how many times to repeat. Halve if even, subtract 1 if odd, and count the steps — with // and % for even/odd.",
+    topics: ["Steps to Reduce a Number to Zero", "Power of Two", "Power of Three", "Count of Matches in Tournament"],
+    lessonLink: "/lesson-plans/steps-to-zero",
+    defaultCode: `# Steps to Reduce a Number to Zero
+num = 14
+steps = 0
+while num > 0:
+    if num % 2 == 0:
+        num = num // 2
+    else:
+        num = num - 1
+    steps = steps + 1
+print(steps)  # 6`,
+  },
+  {
+    id: "employees-target",
+    week: "Week 6",
+    title: "Number of Employees Who Met the Target",
+    description: "Package your code as a function: def, parameters, and return. Learn why LeetCode checks return, not print, and how to read the class Solution wrapper.",
+    topics: ["Number of Employees Who Met the Target", "Add Two Integers", "Convert the Temperature", "Steps to Zero (as a function)"],
+    lessonLink: "/lesson-plans/employees-target",
+    defaultCode: `# Number of Employees Who Met the Target
+def count_met(hours, target):
+    count = 0
+    for h in hours:
+        if h >= target:
+            count = count + 1
+    return count
 
-print(top_k_frequent([1, 1, 1, 2, 2, 3], 2))  # [1, 2]
-print(top_k_frequent([1], 1))                   # [1]`,
+print(count_met([0, 1, 2, 3, 4], 2))  # 3
+print(count_met([5, 1, 4, 2, 2], 6))  # 0`,
+  },
+  {
+    id: "kids-candies",
+    week: "Week 7",
+    title: "Kids With the Greatest Number of Candies",
+    description: "Build a new list with [] and .append(), find the biggest with max(), and optimise by working out the max once instead of for every child.",
+    topics: ["Kids With the Greatest Number of Candies", "Concatenation of Array", "Shuffle the Array", "Running Sum of 1d Array"],
+    lessonLink: "/lesson-plans/kids-candies",
+    defaultCode: `# Kids With the Greatest Number of Candies
+def kids_with_most(dates, extra):
+    most = max(dates)
+    answers = []
+    for d in dates:
+        answers.append(d + extra >= most)
+    return answers
+
+print(kids_with_most([2, 3, 5, 1, 3], 3))
+# [True, True, True, False, True]`,
+  },
+  {
+    id: "richest-customer",
+    week: "Week 8",
+    title: "Richest Customer Wealth",
+    description: "Grids are lists of lists. Read one box with grid[r][c], visit every box with a loop inside a loop, and find each customer's total wealth.",
+    topics: ["Richest Customer Wealth", "Count Negative Numbers in a Sorted Matrix", "Row With Maximum Ones", "Matrix Diagonal Sum"],
+    lessonLink: "/lesson-plans/richest-customer",
+    defaultCode: `# Richest Customer Wealth
+accounts = [[1, 5], [7, 3], [3, 5]]
+richest = 0
+for r in range(len(accounts)):
+    total = 0
+    for c in range(len(accounts[r])):
+        total += accounts[r][c]
+    if total > richest:
+        richest = total
+print(richest)  # 10`,
+  },
+  {
+    id: "reverse-string",
+    week: "Week 9",
+    title: "Reverse String",
+    description: "Two pointers: left and right move towards each other with while left < right. Swap values the long way with temp, then with a, b = b, a.",
+    topics: ["Reverse String", "Merge Strings Alternately", "Sort Array By Parity", "Find First Palindromic String"],
+    lessonLink: "/lesson-plans/reverse-string",
+    defaultCode: `# Reverse String — two pointers
+s = ["h", "e", "l", "l", "o"]
+left = 0
+right = len(s) - 1
+while left < right:
+    s[left], s[right] = s[right], s[left]
+    left += 1
+    right -= 1
+print(s)  # ['o', 'l', 'l', 'e', 'h']`,
   },
   {
     id: "binary-search",
-    week: "Week 6",
+    week: "Week 10",
     title: "Binary Search",
-    description: "Any time the input is sorted, binary search cuts the search space in half each step.",
-    topics: ["Binary Search", "Search a 2D Matrix", "Find Minimum in Rotated Sorted Array"],
-    defaultCode: `# Binary Search — classic template
+    description: "Start with a brute-force scan, then use the word 'sorted' to throw away half the list every check, with mid = (left + right) // 2 and while left <= right.",
+    topics: ["Binary Search", "Guess Number Higher or Lower", "Search Insert Position", "First Bad Version"],
+    lessonLink: "/lesson-plans/binary-search",
+    defaultCode: `# Binary Search
 def search(nums, target):
-    l, r = 0, len(nums) - 1
-    while l <= r:
-        mid = (l + r) // 2
+    left, right = 0, len(nums) - 1
+    while left <= right:
+        mid = (left + right) // 2
         if nums[mid] == target:
             return mid
         elif nums[mid] < target:
-            l = mid + 1
+            left = mid + 1
         else:
-            r = mid - 1
+            right = mid - 1
     return -1
+print(search([-1, 0, 3, 5, 9, 12], 9))  # 4`,
+  },
+  {
+    id: "two-sum-dict",
+    week: "Week 11",
+    title: "Two Sum, Faster",
+    description: "Revisit Two Sum: count the work brute force does, then make it fast by remembering the numbers you've seen in a dictionary. Introduces {}, d[key] = value, d[key] and key in d.",
+    topics: ["Two Sum", "Contains Duplicate", "Jewels and Stones", "First Letter to Appear Twice"],
+    lessonLink: "/lesson-plans/two-sum-dict",
+    defaultCode: `# Two Sum — one pass with a dictionary
+def two_sum(nums, target):
+    seen = {}
+    for i in range(len(nums)):
+        need = target - nums[i]
+        if need in seen:
+            return [seen[need], i]
+        seen[nums[i]] = i
+    return []
 
-print(search([-1, 0, 3, 5, 9, 12], 9))   # 4
-print(search([-1, 0, 3, 5, 9, 12], 2))   # -1`,
+print(two_sum([2, 7, 11, 15], 9))  # [0, 1]
+print(two_sum([3, 2, 4], 6))       # [1, 2]`,
+  },
+  {
+    id: "max-balloons",
+    week: "Week 12",
+    title: "Maximum Number of Balloons",
+    description: "Count every letter with count[c] = count.get(c, 0) + 1, then find the letter that runs out first.",
+    topics: ["Maximum Number of Balloons", "Ransom Note", "First Unique Character", "Valid Anagram"],
+    lessonLink: "/lesson-plans/max-balloons",
+    defaultCode: `# Maximum Number of Balloons — count, then find what runs out first
+text = "loonbalxballpoon"
+count = {}
+for c in text:
+    count[c] = count.get(c, 0) + 1
+needed = {}
+for c in "balloon":
+    needed[c] = needed.get(c, 0) + 1
+answer = len(text)
+for letter in needed:
+    times = count.get(letter, 0) // needed[letter]
+    if times < answer:
+        answer = times
+print(answer)  # 2`,
+  },
+  {
+    id: "max-product-difference",
+    week: "Week 13",
+    title: "Maximum Product Difference Between Two Pairs",
+    description: "Brute force tries every choice of four numbers; sorting finds the answer at once. Introduces sorted() vs .sort(), negative indexes like s[-1], and slicing like s[:2] and s[-2:].",
+    topics: ["Maximum Product Difference", "Max Product of Two Elements", "Buy Two Chocolates", "Contains Duplicate"],
+    lessonLink: "/lesson-plans/max-product-difference",
+    defaultCode: `# Max Product Difference — sort, then use both ends
+def max_product_difference(nums):
+    s = sorted(nums)
+    return s[-1] * s[-2] - s[0] * s[1]
+
+print(max_product_difference([5, 6, 2, 7, 4]))        # 34
+print(max_product_difference([4, 2, 5, 9, 7, 4, 8]))  # 64`,
   },
 ];
 
 export default function LessonPlansPage() {
   const [openLesson, setOpenLesson] = useState<string | null>(null);
-  const [notes, setNotes] = useState<Record<string, string>>({});
-  const [saved, setSaved] = useState<Record<string, boolean>>({});
-
-  useEffect(() => {
-    const stored = localStorage.getItem("lc-club-notes");
-    if (stored) setNotes(JSON.parse(stored));
-  }, []);
-
-  const saveNotes = (id: string) => {
-    localStorage.setItem("lc-club-notes", JSON.stringify(notes));
-    setSaved((prev) => ({ ...prev, [id]: true }));
-    setTimeout(() => setSaved((prev) => ({ ...prev, [id]: false })), 2000);
-  };
 
   return (
     <div>
       <div className="mb-8">
         <p className="font-mono text-sm text-[#6b7280] mb-2">// tutorials</p>
         <h1 className="text-4xl font-black">Lesson Plans</h1>
-        <p className="text-[#6b7280] mt-1">Click a week to open the tutorial. Run Python and save your notes.</p>
+        <p className="text-[#6b7280] mt-1">Click a week to open the tutorial. Run Python right in the page.</p>
       </div>
 
       <div className="flex flex-col gap-4">
@@ -209,23 +319,11 @@ export default function LessonPlansPage() {
                     </div>
                   )}
 
-                  <div className="mb-5">
+                  <div>
                     <p className="font-mono text-xs text-[#6b7280] uppercase tracking-wider mb-2">Try it</p>
                     <PythonEditor defaultCode={lesson.defaultCode} />
                   </div>
 
-                  <div>
-                    <p className="font-mono text-xs text-[#6b7280] uppercase tracking-wider mb-2">Your notes</p>
-                    <textarea
-                      value={notes[lesson.id] ?? ""}
-                      onChange={(e) => setNotes((prev) => ({ ...prev, [lesson.id]: e.target.value }))}
-                      placeholder="Key takeaways, patterns to remember, your approach..."
-                      className="w-full h-24 px-3 py-2.5 text-sm border-2 border-[#0a0a0a] outline-none focus:border-[#a3e635] resize-none bg-white placeholder:text-[#9ca3af] transition-colors font-mono"
-                    />
-                    <button onClick={() => saveNotes(lesson.id)} className="btn-primary mt-2 text-sm">
-                      {saved[lesson.id] ? "Saved ✓" : "Save notes"}
-                    </button>
-                  </div>
                 </div>
               )}
             </div>

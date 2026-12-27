@@ -966,7 +966,7 @@ export default function TwoSumPage() {
         </div>
         {step < STEPS.length - 1
           ? <button onClick={() => setStep((s) => Math.min(STEPS.length - 1, s + 1))} className="btn-primary text-sm">Next →</button>
-          : <Link href="/lesson-plans" className="btn-primary text-sm">← Back to lessons</Link>
+          : <Link href="/lesson-plans/defanging-ip" className="btn-primary text-sm">Week 4: Defanging an IP →</Link>
         }
       </div>
     </div>
